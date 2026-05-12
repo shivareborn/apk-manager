@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | APK Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0e27, #060b17);
+            color: #f0f3fa;
+            min-height: 100vh;
+        }
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: float 20s infinite alternate;
+        }
+        .orb1 { width: 60vw; height: 60vw; background: #7c3aed; top: -20%; left: -20%; }
+        .orb2 { width: 50vw; height: 50vw; background: #f43f5e; bottom: -30%; right: -15%; animation-delay: -5s; }
+        .orb3 { width: 45vw; height: 45vw; background: #06b6d4; top: 40%; left: 60%; animation-duration: 25s; }
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 8%) scale(1.2); }
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.4);
+            border-radius: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 { font-size: 2.5rem; background: linear-gradient(135deg, #fff, #a78bfa); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .badge { background: #7c3aed; padding: 0.3rem 1rem; border-radius: 2rem; font-size: 0.8rem; display: inline-block; margin-top: 0.5rem; }
+        .glass-card {
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .form-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .input-group { flex: 1 1 200px; }
+        .input-group label { font-size: 0.7rem; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 0.3rem; color: #a78bfa; }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 1rem;
+            padding: 0.7rem 1rem;
+            color: white;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(95deg, #7c3aed, #c084fc);
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-danger { background: linear-gradient(95deg, #dc2626, #ef4444); }
+        .btn-warning { background: linear-gradient(95deg, #f59e0b, #f97316); }
+        .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+        .apk-card {
+            background: rgba(10, 18, 32, 0.8);
+            border-radius: 1.2rem;
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.2s;
+        }
+        .apk-card:hover { transform: translateY(-3px); border-color: #a78bfa; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+        .app-logo { width: 70px; height: 70px; border-radius: 1rem; background: #1e1b4b; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 0.8rem; }
+        .app-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .app-name { font-size: 1.2rem; font-weight: 700; }
+        .feedback-section { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .feedback-item { font-size: 0.75rem; background: rgba(0,0,0,0.3); padding: 0.4rem; border-radius: 0.5rem; margin-bottom: 0.3rem; }
+        .feedback-user { color: #c084fc; font-weight: 600; }
+        .delete-feedback { color: #ef4444; cursor: pointer; margin-left: 0.5rem; font-size: 0.7rem; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #1e1b4b; padding: 0.8rem 1.5rem; border-radius: 2rem; border-left: 3px solid #7c3aed; z-index: 1000; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        .stats { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .stat-card { background: rgba(0,0,0,0.4); padding: 0.8rem 1.2rem; border-radius: 1rem; }
+        @media (max-width: 700px) { .container { padding: 1rem; } }
+    </style>
+</head>
+<body>
+<div class="animated-bg"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> Admin Panel - APK Manager</h1>
+        <div class="badge"><i class="fas fa-lock"></i> Full Control: Add / Edit / Delete APK & Feedback</div>
+    </div>
+
+    <div class="glass-card">
+        <h2><i class="fas fa-plus-circle"></i> Add New APK</h2>
+        <div class="form-grid">
+            <div class="input-group"><label>App Name *</label><input type="text" id="appName" placeholder="App name"></div>
+            <div class="input-group"><label>Logo URL *</label><input type="text" id="logoUrl" placeholder="https://..."></div>
+            <div class="input-group"><label>Description</label><textarea id="appDesc" rows="2" placeholder="App description..."></textarea></div>
+            <div class="input-group"><label>APK Download Link *</label><input type="text" id="downloadLink" placeholder="https://...apk"></div>
+            <div class="input-group" style="display: flex; align-items: flex-end;"><button class="btn-primary" id="addBtn"><i class="fas fa-upload"></i> Publish APK</button></div>
+        </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <h2><i class="fas fa-database"></i> Managed APKs</h2>
+    <div id="appsContainer" class="apps-grid"></div>
+</div>
+
+<script>
+    let apks = [];
+    const ADMIN_KEY = "admin_apk_db_v2";
+
+    function loadData() {
+        const stored = localStorage.getItem(ADMIN_KEY);
+        if(stored) {
+            apks = JSON.parse(stored);
+        } else {
+            apks = [
+                { id: "apk1", name: "Turbo Cleaner", logo: "https://picsum.photos/id/104/200/200", description: "Junk cleaner & optimizer", downloadUrl: "https://example.com/turbo.apk", feedbacks: [] },
+                { id: "apk2", name: "Secure Vault", logo: "https://picsum.photos/id/0/200/200", description: "Privacy protection app", downloadUrl: "https://example.com/vault.apk", feedbacks: [] }
+            ];
+            saveData();
+        }
+        render();
+    }
+
+    function saveData() { localStorage.setItem(ADMIN_KEY, JSON.stringify(apks)); }
+
+    function addAPK() {
+        let name = document.getElementById('appName').value.trim();
+        let logo = document.getElementById('logoUrl').value.trim();
+        let desc = document.getElementById('appDesc').value.trim();
+        let link = document.getElementById('downloadLink').value.trim();
+        if(!name || !logo || !link) { showToast("Name, Logo & Link required", "error"); return; }
+        if(!logo.startsWith("http")) logo = "https://" + logo;
+        if(!link.startsWith("http")) link = "https://" + link;
+        const newApk = {
+            id: Date.now().toString(),
+            name: name,
+            logo: logo,
+            description: desc || "No description",
+            downloadUrl: link,
+            feedbacks: []
+        };
+        apks.unshift(newApk);
+        saveData();
+        render();
+        document.getElementById('appName').value = '';
+        document.getElementById('logoUrl').value = '';
+        document.getElementById('appDesc').value = '';
+        document.getElementById('downloadLink').value = '';
+        showToast("APK added successfully!", "success");
+    }
+
+    function deleteAPK(id) {
+        if(confirm("Delete this APK permanently? All feedback will be lost.")) {
+            apks = apks.filter(apk => apk.id !== id);
+            saveData();
+            render();
+            showToast("APK deleted", "info");
+        }
+    }
+
+    function updateAPK(id, newName, newLogo, newDesc, newLink) {
+        const apk = apks.find(a => a.id === id);
+        if(apk) {
+            if(newName.trim()) apk.name = newName.trim();
+            if(newLogo.trim()) apk.logo = newLogo.trim();
+            if(newDesc !== undefined) apk.description = newDesc.trim() || apk.description;
+            if(newLink.trim()) apk.downloadUrl = newLink.trim();
+            saveData();
+            render();
+            showToast("APK updated!", "success");
+        }
+    }
+
+    function deleteFeedback(apkId, feedbackIndex) {
+        const apk = apks.find(a => a.id === apkId);
+        if(apk) {
+            apk.feedbacks.splice(feedbackIndex, 1);
+            saveData();
+            render();
+            showToast("Feedback removed", "info");
+        }
+    }
+
+    function showToast(msg, type) {
+        let toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = (type === 'success' ? '✅ ' : '⚠️ ') + msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function render() {
+        const container = document.getElementById('appsContainer');
+        const statsDiv = document.getElementById('stats');
+        if(!container) return;
+        let totalFeedbacks = apks.reduce((sum, apk) => sum + apk.feedbacks.length, 0);
+        statsDiv.innerHTML = `<div class="stat-card"><i class="fas fa-mobile-alt"></i> ${apks.length} APKs</div><div class="stat-card"><i class="fas fa-comment"></i> ${totalFeedbacks} Feedbacks</div>`;
+        if(apks.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:3rem;">No APKs yet. Add your first one above.</div>`;
+            return;
+        }
+        let html = '';
+        apks.forEach(apk => {
+            html += `
+                <div class="apk-card" data-id="${apk.id}">
+                    <div class="card-header">
+                        <div class="app-name">${escapeHtml(apk.name)}</div>
+                        <div>
+                            <button class="btn-primary" style="padding:0.3rem 0.8rem; font-size:0.7rem; margin-right:0.3rem;" onclick="editPrompt('${apk.id}')"><i class="fas fa-pen"></i></button>
+                            <button class="btn-primary btn-danger" style="padding:0.3rem 0.8rem; font-size:0.7rem;" onclick="deleteAPK('${apk.id}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="app-logo"><img src="${escapeHtml(apk.logo)}" onerror="this.src='https://via.placeholder.com/70?text=APK'"></div>
+                    <p style="font-size:0.8rem; margin:0.5rem 0;">${escapeHtml(apk.description)}</p>
+                    <a href="${escapeHtml(apk.downloadUrl)}" target="_blank" style="color:#a78bfa; font-size:0.8rem;"><i class="fas fa-download"></i> Download Link</a>
+                    <div class="feedback-section">
+                        <strong><i class="fas fa-comments"></i> User Feedbacks (${apk.feedbacks.length})</strong>
+                        <div style="max-height:150px; overflow-y:auto; margin-top:0.5rem;">
+                            ${apk.feedbacks.map((fb, idx) => `
+                                <div class="feedback-item">
+                                    <span class="feedback-user">${escapeHtml(fb.user)}</span>: ${escapeHtml(fb.comment)}
+                                    <span class="delete-feedback" onclick="deleteFeedback('${apk.id}', ${idx})"><i class="fas fa-times-circle"></i></span>
+                                </div>
+                            `).join('') || '<div style="font-size:0.7rem; opacity:0.6;">No feedback yet</div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    function editPrompt(id) {
+        const apk = apks.find(a => a.id === id);
+        if(!apk) return;
+        let newName = prompt("Edit App Name:", apk.name);
+        let newLogo = prompt("Edit Logo URL:", apk.logo);
+        let newDesc = prompt("Edit Description:", apk.description);
+        let newLink = prompt("Edit Download Link:", apk.downloadUrl);
+        if(newName !== null || newLogo !== null || newDesc !== null || newLink !== null) {
+            updateAPK(id, newName || apk.name, newLogo || apk.logo, newDesc !== null ? newDesc : apk.description, newLink || apk.downloadUrl);
+        }
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m) { if(m === '&') return '&amp;'; if(m === '<') return '&lt;'; if(m === '>') return '&gt;'; return m; }); }
+
+    document.getElementById('addBtn').addEventListener('click', addAPK);
+    window.deleteAPK = deleteAPK;
+    window.deleteFeedback = deleteFeedback;
+    window.editPrompt = editPrompt;
+    window.updateAPK = updateAPK;
+
+    loadData();
+</script>
+</body>
+</html>

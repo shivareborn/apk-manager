@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>APK Nexus | Premium App Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0c15;
+            color: #f0f3fa;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== PREMIUM DYNAMIC BACKGROUND ========== */
+        .premium-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.4;
+            animation: floatPremium 22s infinite alternate ease-in-out;
+        }
+
+        .orb-primary {
+            width: 70vw;
+            height: 70vw;
+            background: radial-gradient(circle, #7c3aed, #3b82f6);
+            top: -30%;
+            left: -20%;
+            animation-duration: 26s;
+        }
+
+        .orb-secondary {
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle, #f43f5e, #f97316);
+            bottom: -25%;
+            right: -15%;
+            animation-duration: 30s;
+            animation-delay: -4s;
+        }
+
+        .orb-accent {
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, #06b6d4, #8b5cf6);
+            top: 45%;
+            left: 55%;
+            animation-duration: 24s;
+            animation-delay: -7s;
+            opacity: 0.3;
+        }
+
+        @keyframes floatPremium {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                transform: translate(6%, 10%) scale(1.25);
+            }
+        }
+
+        /* animated noise texture */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* particle canvas */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.8rem 4rem;
+            position: relative;
+        }
+
+        /* ========== PREMIUM HEADER ========== */
+        .premium-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .glow-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #FFFFFF, #c4b5fd, #a78bfa, #c084fc);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmerText 6s ease infinite;
+            text-shadow: 0 2px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .premium-sub {
+            font-size: 1.1rem;
+            color: #b9c7e6;
+            margin-top: 0.8rem;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 40px;
+            border: 1px solid rgba(167, 139, 250, 0.3);
+        }
+
+        /* live stats bar */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(15, 25, 45, 0.65);
+            backdrop-filter: blur(16px);
+            padding: 0.6rem 1.4rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,240,0.15);
+            transition: 0.2s;
+        }
+
+        .stat-badge i {
+            margin-right: 8px;
+            color: #c084fc;
+        }
+
+        /* ========== PREMIUM APK CARDS ========== */
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .apk-card {
+            background: rgba(12, 20, 35, 0.65);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .apk-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.6s;
+            pointer-events: none;
+        }
+
+        .apk-card:hover::before {
+            left: 100%;
+        }
+
+        .apk-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(167, 139, 250, 0.6);
+            background: rgba(20, 32, 55, 0.8);
+            box-shadow: 0 30px 40px -18px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(167, 139, 250, 0.2);
+        }
+
+        .card-inner {
+            padding: 1.6rem;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .app-logo {
+            width: 95px;
+            height: 95px;
+            border-radius: 1.8rem;
+            background: linear-gradient(145deg, #1a1f35, #0f1322);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 18px 25px -12px rgba(0,0,0,0.5);
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .apk-card:hover .app-logo {
+            transform: scale(1.02);
+            border-color: #c084fc;
+        }
+
+        .app-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .app-name {
+            font-size: 1.55rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #fff, #e0d4ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.4rem;
+        }
+
+        .app-desc {
+            font-size: 0.85rem;
+            color: #b9ccf0;
+            text-align: center;
+            line-height: 1.4;
+            margin: 0.5rem 0 1rem;
+            padding: 0 0.2rem;
+        }
+
+        .premium-download {
+            background: linear-gradient(105deg, #7c3aed, #a855f7);
+            border: none;
+            padding: 0.75rem;
+            border-radius: 2rem;
+            width: 100%;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 14px rgba(124, 58, 237, 0.3);
+        }
+
+        .premium-download:hover {
+            transform: scale(1.01);
+            background: linear-gradient(105deg, #8b5cf6, #c084fc);
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.5);
+        }
+
+        /* feedback premium styling */
+        .feedback-section {
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: #c4b5fd;
+        }
+
+        .feedback-list {
+            max-height: 160px;
+            overflow-y: auto;
+            margin-bottom: 0.9rem;
+            padding-right: 4px;
+        }
+
+        .feedback-list::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .feedback-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .feedback-list::-webkit-scrollbar-thumb {
+            background: #a78bfa;
+            border-radius: 10px;
+        }
+
+        .feedback-item {
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(4px);
+            padding: 0.5rem 0.7rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            border-left: 2px solid #a78bfa;
+        }
+
+        .feedback-user {
+            font-weight: 700;
+            color: #d9c6ff;
+            margin-right: 6px;
+        }
+
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .feedback-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(167, 139, 250, 0.4);
+            border-radius: 1.2rem;
+            padding: 0.6rem 1rem;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+
+        .feedback-input:focus {
+            outline: none;
+            border-color: #c084fc;
+            box-shadow: 0 0 8px rgba(192, 132, 252, 0.4);
+        }
+
+        .feedback-submit {
+            background: rgba(124, 58, 237, 0.7);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.8rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .feedback-submit:hover {
+            background: #7c3aed;
+            transform: scale(0.98);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(20, 30, 55, 0.5);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            grid-column: 1/-1;
+            border: 1px dashed rgba(167, 139, 250, 0.4);
+        }
+
+        footer {
+            margin-top: 3.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0.6;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 2rem;
+        }
+
+        .toast-premium {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(25, 35, 60, 0.95);
+            backdrop-filter: blur(16px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            border-left: 4px solid #c084fc;
+            font-weight: 500;
+            font-size: 0.85rem;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            animation: slideInPremium 0.3s ease;
+        }
+
+        @keyframes slideInPremium {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 760px) {
+            .container { padding: 1rem; }
+            .glow-title { font-size: 2.2rem; }
+            .apps-grid { grid-template-columns: 1fr; }
+        }
+
+        /* pulse animation for sync hint */
+        .sync-pulse {
+            animation: pulse 1s ease;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; text-shadow: 0 0 4px #c084fc; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="premium-bg">
+    <div class="gradient-orb orb-primary"></div>
+    <div class="gradient-orb orb-secondary"></div>
+    <div class="gradient-orb orb-accent"></div>
+</div>
+<div class="noise-overlay"></div>
+<canvas id="particleCanvas"></canvas>
+
+<div class="container">
+    <div class="premium-header">
+        <h1 class="glow-title"><i class="fas fa-crown" style="margin-right: 8px; background: none; -webkit-background-clip: unset; color: #c084fc;"></i> APK Nexus</h1>
+        <div class="premium-sub"><i class="fas fa-download"></i> Premium Apps • Instant Access • Community Reviews</div>
+    </div>
+
+    <div class="stats-row" id="statsRow">
+        <div class="stat-badge"><i class="fas fa-mobile-alt"></i> <span id="totalAppsCount">0</span> Apps</div>
+        <div class="stat-badge"><i class="fas fa-comment"></i> <span id="totalFeedbackCount">0</span> Reviews</div>
+        <div class="stat-badge"><i class="fas fa-sync-alt"></i> Live Sync</div>
+    </div>
+
+    <div id="appsContainer" class="apps-grid"></div>
+    <footer>
+        <i class="fas fa-shield-alt"></i> Trusted APK Hub • Your feedback matters • Real-time updates
+    </footer>
+</div>
+
+<script>
+    // ========== GLOBAL STATE ==========
+    let apks = [];
+    const STORAGE_KEY = "admin_apk_db_v2";
+
+    // Helper: Show premium toast
+    function showToast(message, type = "success") {
+        const existing = document.querySelector('.toast-premium');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-premium';
+        const icon = type === "success" ? "✅" : "⚠️";
+        toast.innerHTML = `${icon} ${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2800);
+    }
+
+    // Load APKs
+    function loadAPKs() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if(stored) {
+            try {
+                apks = JSON.parse(stored);
+            } catch(e) { apks = []; }
+        } else {
+            apks = [];
+        }
+        // Ensure each apk has feedbacks array
+        apks.forEach(apk => { if(!apk.feedbacks) apk.feedbacks = []; });
+        renderClient();
+        updateStats();
+    }
+
+    function updateStats() {
+        const totalApps = apks.length;
+        const totalFeed = apks.reduce((sum, apk) => sum + (apk.feedbacks?.length || 0), 0);
+        document.getElementById('totalAppsCount').innerText = totalApps;
+        document.getElementById('totalFeedbackCount').innerText = totalFeed;
+    }
+
+    // Add feedback (client only)
+    function addFeedback(apkId, userName, comment) {
+        if(!userName.trim()) { showToast("Please enter your name", "error"); return false; }
+        if(!comment.trim()) { showToast("Please enter your feedback", "error"); return false; }
+        const apkIndex = apks.findIndex(a => a.id === apkId);
+        if(apkIndex === -1) return false;
+        if(!apks[apkIndex].feedbacks) apks[apkIndex].feedbacks = [];
+        apks[apkIndex].feedbacks.push({
+            user: userName.trim().substring(0, 30),
+            comment: comment.trim().substring(0, 200),
+            timestamp: Date.now()
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(apks));
+        renderClient();
+        updateStats();
+        showToast("⭐ Feedback submitted! Thank you.", "success");
+        return true;
+    }
+
+    // Download APK
+    function downloadApk(url, name) {
+        if(!url) { showToast("Invalid download link", "error"); return; }
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = "_blank";
+        link.download = "";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`📱 Downloading ${name}...`, "success");
+    }
+
+    // Escape HTML
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Render premium cards
+    function renderClient() {
+        const container = document.getElementById('appsContainer');
+        if(!container) return;
+        if(!apks || apks.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-cloud-upload-alt fa-3x" style="margin-bottom:1rem; opacity:0.6;"></i><br/><span style="font-weight:500;">No APKs available yet</span><br/><span style="font-size:0.8rem;">Stay tuned for premium apps!</span></div>`;
+            return;
+        }
+
+        let html = '';
+        apks.forEach(apk => {
+            const feedbacks = apk.feedbacks || [];
+            const logoUrl = apk.logo && apk.logo.trim() ? apk.logo : 'https://via.placeholder.com/95?text=APK';
+            html += `
+                <div class="apk-card" data-id="${apk.id}">
+                    <div class="card-inner">
+                        <div class="logo-wrapper">
+                            <div class="app-logo">
+                                <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(apk.name)}" onerror="this.onerror=null; this.src='https://placehold.co/200x200/1e1b4b/ffffff?text=APK';">
+                            </div>
+                        </div>
+                        <div class="app-name">${escapeHtml(apk.name)}</div>
+                        <div class="app-desc">${escapeHtml(apk.description.substring(0, 120))}${apk.description.length > 120 ? '...' : ''}</div>
+                        <button class="premium-download" data-url="${escapeHtml(apk.downloadUrl)}" data-name="${escapeHtml(apk.name)}">
+                            <i class="fas fa-download"></i> Download APK
+                        </button>
+                        <div class="feedback-section">
+                            <div class="feedback-header">
+                                <i class="fas fa-comment-dots"></i> Community Reviews (${feedbacks.length})
+                            </div>
+                            <div class="feedback-list">
+                                ${feedbacks.map(fb => `
+                                    <div class="feedback-item">
+                                        <span class="feedback-user">${escapeHtml(fb.user)}</span>
+                                        <span>${escapeHtml(fb.comment)}</span>
+                                    </div>
+                                `).join('') || '<div style="font-size:0.7rem; opacity:0.6; padding:0.3rem;">✨ No reviews yet — be the first to share!</div>'}
+                            </div>
+                            <div class="feedback-form">
+                                <input type="text" placeholder="Your name" id="name_${apk.id}" class="feedback-input" maxlength="30">
+                                <textarea placeholder="Tell us about your experience..." id="comment_${apk.id}" class="feedback-input" rows="2" maxlength="200"></textarea>
+                                <button class="feedback-submit" onclick="submitFeedbackWrapper('${apk.id}')"><i class="fas fa-paper-plane"></i> Submit Review</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+        // attach download listeners safely
+        document.querySelectorAll('.premium-download').forEach(btn => {
+            btn.removeEventListener('click', handleDownload);
+            btn.addEventListener('click', handleDownload);
+        });
+    }
+
+    function handleDownload(e) {
+        const btn = e.currentTarget;
+        const url = btn.getAttribute('data-url');
+        const name = btn.getAttribute('data-name');
+        if(url) downloadApk(url, name);
+        else showToast("Link not available", "error");
+    }
+
+    window.submitFeedbackWrapper = function(apkId) {
+        const nameInput = document.getElementById(`name_${apkId}`);
+        const commentInput = document.getElementById(`comment_${apkId}`);
+        if(nameInput && commentInput) {
+            addFeedback(apkId, nameInput.value, commentInput.value);
+            nameInput.value = '';
+            commentInput.value = '';
+        }
+    };
+
+    // ========== REAL-TIME SYNC WITH ADMIN (storage event + polling as fallback) ==========
+    function syncFromStorageEvent() {
+        window.addEventListener('storage', (e) => {
+            if(e.key === STORAGE_KEY && e.newValue) {
+                try {
+                    const newData = JSON.parse(e.newValue);
+                    if(JSON.stringify(newData) !== JSON.stringify(apks)) {
+                        apks = newData;
+                        apks.forEach(apk => { if(!apk.feedbacks) apk.feedbacks = []; });
+                        renderClient();
+                        updateStats();
+                        // subtle visual cue
+                        const statsDiv = document.getElementById('statsRow');
+                        if(statsDiv) statsDiv.classList.add('sync-pulse');
+                        setTimeout(() => statsDiv?.classList.remove('sync-pulse'), 600);
+                        showToast("🔄 Content updated by Admin", "info");
+                    }
+                } catch(err) {}
+            }
+        });
+    }
+
+    // polling for cross-tab sync (ensures realtime when multiple tabs)
+    let syncInterval;
+    function startPolling() {
+        let lastData = JSON.stringify(apks);
+        syncInterval = setInterval(() => {
+            const storedRaw = localStorage.getItem(STORAGE_KEY);
+            if(storedRaw) {
+                if(storedRaw !== lastData) {
+                    try {
+                        const newParsed = JSON.parse(storedRaw);
+                        if(JSON.stringify(newParsed) !== JSON.stringify(apks)) {
+                            apks = newParsed;
+                            apks.forEach(apk => { if(!apk.feedbacks) apk.feedbacks = []; });
+                            renderClient();
+                            updateStats();
+                            lastData = storedRaw;
+                        } else {
+                            lastData = storedRaw;
+                        }
+                    } catch(e) {}
+                }
+            }
+        }, 1800);
+    }
+
+    // ========== PREMIUM PARTICLES BACKGROUND ==========
+    function initParticleField() {
+        const canvas = document.getElementById('particleCanvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let particles = [];
+        const PARTICLE_COUNT = 95;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function initParticles() {
+            particles = [];
+            for(let i=0; i<PARTICLE_COUNT; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2.2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    alpha: Math.random() * 0.4 + 0.2
+                });
+            }
+        }
+
+        function drawParticles() {
+            if(!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            for(let p of particles) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(200, 180, 255, ${p.alpha})`;
+                ctx.fill();
+                p.x += p.vx;
+                p.y += p.vy;
+                if(p.x < -20) p.x = width + 15;
+                if(p.x > width + 20) p.x = -15;
+                if(p.y < -20) p.y = height + 15;
+                if(p.y > height + 20) p.y = -15;
+            }
+            requestAnimationFrame(drawParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+        resizeCanvas();
+        initParticles();
+        drawParticles();
+    }
+
+    // ========== INIT ==========
+    loadAPKs();
+    syncFromStorageEvent();
+    startPolling();
+    initParticleField();
+</script>
+</body>
+</html>
